@@ -1,0 +1,10 @@
+RewriteEngine On
+
+# Check if the URL has a query parameter 'tag'
+RewriteCond %{QUERY_STRING} (^|&)tag=([^&]+)(&|$)
+
+# Rewrite the URL to /tags/huapango
+RewriteRule ^tags/$ /tags/%2? [L,R=301]
+
+# Handle direct access to the rewritten URL
+RewriteRule ^tags/([^/]+)$ tags.php?tag=$1 [L]

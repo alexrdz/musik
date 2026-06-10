@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Lite YouTube Embed</title>
+    <link rel="stylesheet" href="https://layouts-css.surge.sh/styles/index.css">
+    <link rel="stylesheet" href="/css/index.css">
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script type="module">
+      import { createApp, nextTick } from 'https://unpkg.com/petite-vue?module'
+
+      createApp({
+        videoIds: [],
+        currentIndex: 0,
+        player: null,
+        done: false,
+        async fetchVideoIds() {
+          const response = await fetch(`/api/posts/?limit=50`);
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          const data = await response.json();
+          this.videoIds = data.map(item => item.youtube_id);
+
+          nextTick(() => {
+            this.onYouTubeIframeAPIReady(this.videoIds[this.currentIndex], this.currentIndex);
+          });
+        },
+        onYouTubeIframeAPIReady(id, idx) {
+          this.player = new YT.Player(`player-${idx}`, {
+            height: '390',
+            width: '640',
+            videoId: id,
+            playerVars: {
+              'playsinline': 1
+            },
+            events: {
+              'onReady': this.onPlayerReady,
+              'onStateChange': this.onPlayerStateChange
+            }
+          });
+          console.log('this.player', this.player);
+        },
+        onPlayerReady(event) {
+          console.log('ready', event);
+          event.target.playVideo();
+        },
+        onPlayerStateChange(event) {
+          console.log('event', YT.PlayerState);
+          console.log('event', event, YT.PlayerState.ENDED);
+          if (event.data == YT.PlayerState.PLAYING && !this.done) {
+            setTimeout(stopVideo, 6000);
+            this.done = true;
+          }
+
+          if (event.data == YT.PlayerState.ENDED) {
+            console.log('this.player', this.player);
+            this.player = null
+            console.log('this.player', this.player);
+
+            const element = document.getElementById(`player-${this.currentIndex}`);
+            element.remove();
+
+            this.currentIndex++;
+            console.log('this.currentIndex', this.currentIndex);
+            // alert('im done')
+            nextTick()
+            nextTick()
+            nextTick()
+            this.onYouTubeIframeAPIReady(this.videoIds[this.currentIndex], this.currentIndex);
+          }
+        },
+        stopVideo() {
+          this.player.stopVideo();
+        },
+      }).mount()
+    </script>
+
+    <style>
+      button {
+        inline-size: 20ch;
+        margin-inline: auto;
+      }
+      iframe,
+      [id^='#player-'] {
+        background-color: #ddd;
+        block-size: 390px;
+        inline-size: 640px;
+        margin-block-start: 10vw;
+        margin-inline: auto;
+
+        display: grid;
+        place-content: center;
+      }
+    </style>
+
+  </head>
+  <body v-scope>
+    <!-- <body> -->
+      <div v-for="(item, idx) in videoIds" :id="`player-${idx}`"> </div>
+
+      <!-- 1. The <iframe> (and video player) will replace this <div> tag. -->
+        <div data-stack="gap:1">
+          <div id="player">
+            <div data-stack="gap:1" data-center="center:text">
+              press play
+              <br>
+              &darr;
+            </div>
+          </div>
+
+          <button type="button" @click="fetchVideoIds()">Get Videos</button>
+        </div>
+
+
+
+        <!-- <p>BUFFERING: 3</p>
+        <p>CUED: 5</p>
+        <p>ENDED: 0</p>
+        <p>PAUSED: 2</p>
+        <p>PLAYING: 1</p>
+        <p>UNSTARTED: -1</p> -->
+        <!-- https://developers.google.com/youtube/iframe_api_reference -->
+      </body>
+      </html>

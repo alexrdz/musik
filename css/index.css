@@ -1,0 +1,58 @@
+@layer vendor, app, minimal;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('./lite-yt-embed.css') layer(vendor);
+@import url('./pell.min.css') layer(vendor);
+@import url('./layouts.css') layer(vendor);
+@import url('./app.css') layer(app);
+@import url('./minimal.css') layer(minimal);
+
+:root {
+  --gray-light: #ddd;
+  --gray-dark: #444;
+  --white: #fff;
+  --dark: oklab(0.2 -0.02 -0.04);
+
+  --border-light: 1px solid var(--gray-light);
+  --radius: 4px;
+
+  --link-color: rebeccapurple;
+  --btn-bg-color: #eee;
+
+  --font-size-sm: clamp(0.8rem, 0.17vi + 0.76rem, 0.89rem);
+  --font-size-base: clamp(1rem, 0.34vi + 0.91rem, 1.19rem);
+  --font-size-lg: clamp(1.25rem, 0.61vi + 1.1rem, 1.58rem);
+  --font-size-xl: clamp(1.56rem, 1vi + 1.31rem, 2.11rem);
+  --font-size-2xl: clamp(1.95rem, 1.56vi + 1.56rem, 2.81rem);
+  --font-size-3xl: clamp(2.44rem, 2.38vi + 1.85rem, 3.75rem);
+  --font-size-4xl: clamp(3.05rem, 3.54vi + 2.17rem, 5rem);
+  --font-size-5xl: clamp(3.81rem, 5.18vi + 2.52rem, 6.66rem);
+  --font-size-6xl: clamp(4.77rem, 7.48vi + 2.9rem, 8.88rem);
+
+  --container-padding: 2rem;
+  --container-size: 65ch;
+
+
+  --bg-color: var(--white);
+  --text-color: var(--gray-dark);
+  --border: 1px solid var(--gray-light);
+
+}
+
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-color: var(--dark);
+    --text-color: var(--white);
+    --btn-bg-color: var(--gray-dark);
+    --link-color: orchid;
+    --border: 1px solid oklab(0.27 -0.03 -0.07);
+  }
+}
+
+body:has(#dark-light-toggle:checked) {
+  --bg-color: var(--dark);
+  --text-color: var(--white);
+  --btn-bg-color: orchid;
+  --link-color: orchid;
+  --border: 1px solid oklab(0.27 -0.03 -0.07);
+}
